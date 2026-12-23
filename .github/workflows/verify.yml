@@ -23,8 +23,8 @@ jobs:
       - name: Run repository checks
         run: python3 scripts/verify.py
 
-      - name: Validate SKILL.md
+      - name: Validate skills
         run: |
-          mkdir -p "$RUNNER_TEMP/skills"
-          ln -s "$GITHUB_WORKSPACE" "$RUNNER_TEMP/skills/gnome-hig"
-          agentskills validate "$RUNNER_TEMP/skills/gnome-hig"
+          for d in skills/*/; do
+            agentskills validate "$d"
+          done
