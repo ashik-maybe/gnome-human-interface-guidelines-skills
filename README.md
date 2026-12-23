@@ -1,10 +1,18 @@
-# GNOME HIG Skill
+# GNOME Skills
 
-An agent skill that teaches AI coding agents to design, build, and review
-GNOME apps with GTK 4 and Libadwaita following the GNOME Human Interface
-Guidelines.
+A modular collection of agent skills covering GNOME development: apps with
+GTK 4, Libadwaita and the HIG, and GNOME Shell extensions with GJS.
 
 Distributed from GitHub only.
+
+## Skills
+
+- `gnome-hig` — design, build, and review GNOME apps with GTK 4 and Libadwaita
+  following the GNOME Human Interface Guidelines.
+- `gnome-shell-extension` — build GNOME Shell extensions with GJS for GNOME Shell
+  45 and later, including `extension.js`, `prefs.js`, `metadata.json`, GSettings,
+  translations, panel indicators, quick settings, and EGO review checks. Ships
+  reference files, a template extension, and `scripts/create-extension.sh`.
 
 ## Install
 
@@ -19,14 +27,24 @@ cd /path/to/your-project
 /tmp/gnome-skills/scripts/install.sh
 ```
 
-This copies `SKILL.md`, `references/`, and `LICENSE` into
-`.agents/skills/gnome-hig/`.
+With no arguments, `scripts/install.sh` installs every skill in this repository
+into `.agents/skills/`, including each skill's `SKILL.md`, `references/`, and
+`LICENSE`, plus `scripts/` and `templates/` when present.
+
+Install specific skills by name, or target another project directory:
+
+```sh
+/tmp/gnome-skills/scripts/install.sh gnome-hig
+/tmp/gnome-skills/scripts/install.sh gnome-shell-extension
+/tmp/gnome-skills/scripts/install.sh --project /path/to/your-project gnome-hig
+```
 
 ### Manual symlink
 
 ```sh
 mkdir -p .agents/skills
-ln -s /path/to/gnome-skills .agents/skills/gnome-hig
+ln -s /path/to/gnome-skills/skills/gnome-hig .agents/skills/gnome-hig
+ln -s /path/to/gnome-skills/skills/gnome-shell-extension .agents/skills/gnome-shell-extension
 ```
 
 ## Use
@@ -38,30 +56,61 @@ Ask your agent to build or review a GNOME app. Examples:
 - "Which dialog should I use for deleting an item?"
 - "Make my layout work at 1024×600 and in phone width."
 
-The agent loads `SKILL.md` and the needed reference files on demand.
+Or ask it to build or review a GNOME Shell extension. Examples:
+
+- "Build a GNOME Shell extension that adds a panel indicator."
+- "Add a preferences window with GSettings for my extension."
+- "Review my extension's enable/disable cleanup and EGO checklist."
+- "Write a quick settings toggle or search provider for GNOME Shell."
+
+Each skill loads its `SKILL.md` and the needed reference files on demand.
 
 ## Contents
 
-- `SKILL.md` — entry point: hard rules, workflow, pattern picks, checklist,
-  pitfalls.
-- `references/` — detailed HIG rules and GTK 4 / Libadwaita implementation
-  notes.
-  - `principles.md` — design principles and design tools.
-  - `identity-and-style.md` — app naming, app icons, UI icons, styling.
-  - `writing-and-typography.md` — writing style, capitalization, Unicode,
-    typography.
-  - `interaction.md` — pointer, touch, keyboard, shortcuts, accessibility.
-  - `adaptive-navigation.md` — adaptive layouts, view switchers, sidebars,
-    tabs, search.
-  - `containers.md` — windows, header bars, popovers, panes, lists, selection
-    modes.
-  - `controls.md` — buttons, menus, switches, text fields, and other controls.
-  - `feedback.md` — notifications, toasts, banners, progress, dialogs,
-    placeholders, tooltips.
-  - `gtk4-libadwaita.md` — current widget mapping, deprecations, recipes.
-  - `reference.md` — standard shortcuts, palette, backgrounds.
-  - `source-map.md` — every HIG page mapped to a reference file.
-- `scripts/install.sh` — project-local installer.
+```text
+skills/
+├── gnome-hig/
+│   ├── SKILL.md
+│   └── references/
+│       ├── adaptive-navigation.md
+│       ├── containers.md
+│       ├── controls.md
+│       ├── feedback.md
+│       ├── gtk4-libadwaita.md
+│       ├── identity-and-style.md
+│       ├── interaction.md
+│       ├── principles.md
+│       ├── reference.md
+│       ├── source-map.md
+│       └── writing-and-typography.md
+└── gnome-shell-extension/
+    ├── SKILL.md
+    ├── references/
+    │   ├── accessibility.md
+    │   ├── debugging.md
+    │   ├── extension-anatomy.md
+    │   ├── gjs-fundamentals.md
+    │   ├── imports-and-modules.md
+    │   ├── porting-and-version-targeting.md
+    │   ├── preferences-and-settings.md
+    │   ├── review-and-best-practices.md
+    │   ├── source-map.md
+    │   ├── translations.md
+    │   └── ui-patterns.md
+    ├── scripts/
+    │   └── create-extension.sh
+    └── templates/
+        ├── extension.js
+        ├── metadata.json
+        ├── prefs.js
+        ├── stylesheet.css
+        ├── po/
+        └── schemas/
+```
+
+Root files:
+
+- `scripts/install.sh` — project-local installer for all or selected skills.
 - `scripts/verify.py` — repository validation.
 - `evals/README.md` — test prompts and pass rubric.
 
@@ -72,19 +121,23 @@ python3 scripts/verify.py
 python3 scripts/verify.py --links   # also checks external URLs
 ```
 
-And validate the skill with the Agent Skills reference validator:
+And validate every skill with the Agent Skills reference validator:
 
 ```sh
-python3 -m pip install skills-ref
-mkdir -p /tmp/skills && ln -sfn "$PWD" /tmp/skills/gnome-hig
-agentskills validate /tmp/skills/gnome-hig
+python3 -m pip install --quiet skills-ref==0.1.1
+for d in skills/*/; do agentskills validate "$d"; done
 ```
 
 ## License and Credits
 
 MIT. See `LICENSE`.
 
-The references condense and cite the GNOME Human Interface Guidelines
-(https://developer.gnome.org/hig/), developed by GNOME contributors. This
-project is independent and not affiliated with or endorsed by the GNOME
+The HIG references condense and cite the GNOME Human Interface Guidelines
+(https://developer.gnome.org/hig/), developed by GNOME contributors. The GNOME
+Shell extension skill is informed by the gjs.guide extensions documentation
+(MIT licensed, https://gjs.guide/extensions/) and was previously published in
+the `gnome-shell-extension-skills` repository. Both skills now live here in a
+single modular collection.
+
+This project is independent and not affiliated with or endorsed by the GNOME
 Foundation.
