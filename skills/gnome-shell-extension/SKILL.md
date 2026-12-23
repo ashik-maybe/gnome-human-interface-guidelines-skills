@@ -1,7 +1,8 @@
 ---
 name: gnome-shell-extension
 description: >
-  Build GNOME Shell extensions with GJS for GNOME Shell 45 and later. Use for
+  Build GNOME Shell extensions with GJS for GNOME Shell 45 and later, and their
+  GTK 4 / Libadwaita preferences UI. Use for
   extension.js, prefs.js, metadata.json, GSettings, translations, panel
   indicators, popup menus, quick settings, notifications, dialogs, search
   providers, debugging, and EGO review checks.
@@ -15,6 +16,8 @@ The extension runs in the GNOME Shell process.
 The preferences run in a separate GTK process.
 You target GNOME Shell 45 and later.
 GNOME Shell 45 uses ESModules.
+For GTK 4 / Libadwaita UI design in preferences or companion apps, use the
+`gnome-hig` skill when it is installed.
 
 ## Hard Rules
 
@@ -35,7 +38,7 @@ GNOME Shell 45 uses ESModules.
 
 1. You read the user's requirements.
 2. You choose the extension UUID, name, and description.
-3. You copy the templates from `templates/`.
+3. You create the extension files from the templates in `references/templates.md`.
 4. You edit `metadata.json`.
 5. You implement `extension.js`.
 6. You implement `prefs.js` if the extension has settings.
@@ -60,19 +63,22 @@ GNOME Shell 45 uses ESModules.
 | How do I target another Shell version? | `references/porting-and-version-targeting.md` |
 | How do I use GJS, GObject, and async? | `references/gjs-fundamentals.md` |
 | Where is the source documentation? | `references/source-map.md` |
+| What do the template files or scaffold script look like? | `references/templates.md` |
 
 ## Templates
 
-You copy these files to start a new extension.
+You create these files from the copy-ready templates in
+`references/templates.md`.
 
-1. `templates/metadata.json`
-2. `templates/extension.js`
-3. `templates/prefs.js`
-4. `templates/stylesheet.css`
-5. `templates/schemas/org.gnome.shell.extensions.example.gschema.xml`
-6. `templates/po/example@gjs.guide.pot`
+1. `metadata.json`
+2. `extension.js`
+3. `prefs.js`
+4. `stylesheet.css`
+5. `schemas/*.gschema.xml`
+6. `po/*.pot`
 
-You run `scripts/create-extension.sh` to copy and rename the templates.
+The reference also includes a scaffold script for copying and renaming the
+templates.
 
 ## Pre-Submission Checklist
 
