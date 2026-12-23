@@ -20,8 +20,15 @@ jobs:
       - name: Install Agent Skills validator
         run: python3 -m pip install --quiet skills-ref==0.1.1
 
-      - name: Run repository checks
-        run: python3 scripts/verify.py
+      - name: Enforce Markdown-only repository
+        run: |
+          tracked=$(git ls-files)
+          for f in $tracked; do
+            case "$f" in
+              LICENSE|.gitignore|.github/workflows/*.yml|*.md) ;;
+              *) echo "Non-Markdown repository file: $f" >&2; exit 1 ;;
+            esac
+          done
 
       - name: Validate skills
         run: |
