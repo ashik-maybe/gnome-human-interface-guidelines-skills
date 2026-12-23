@@ -12,31 +12,34 @@ Distributed from GitHub only.
 - `gnome-shell-extension` — build GNOME Shell extensions with GJS for GNOME Shell
   45 and later, including `extension.js`, `prefs.js`, `metadata.json`, GSettings,
   translations, panel indicators, quick settings, and EGO review checks. Ships
-  reference files, a template extension, and `scripts/create-extension.sh`.
+  reference files and copy-ready extension templates in
+  `references/templates.md`.
 
 ## Install
 
 Skills install into a project's `.agents/skills/` directory. Nothing is
 installed globally.
 
-### From a clone
+From your project root, run this single command to install the whole pack:
+
+```sh
+git clone --depth 1 https://github.com/ashik-maybe/gnome-human-interface-guidelines-skills.git /tmp/gnome-skills && mkdir -p .agents/skills && cp -R /tmp/gnome-skills/skills/. .agents/skills/
+```
+
+It shallow-clones this repository into `/tmp/gnome-skills`, creates
+`.agents/skills/` in the current project, and copies every skill directory
+(`SKILL.md` and its `references/`) into it. You can delete `/tmp/gnome-skills`
+afterward.
+
+### Install one skill
+
+Clone once, then copy only the skill directory you need:
 
 ```sh
 git clone --depth 1 https://github.com/ashik-maybe/gnome-human-interface-guidelines-skills.git /tmp/gnome-skills
-cd /path/to/your-project
-/tmp/gnome-skills/scripts/install.sh
-```
-
-With no arguments, `scripts/install.sh` installs every skill in this repository
-into `.agents/skills/`, including each skill's `SKILL.md`, `references/`, and
-`LICENSE`, plus `scripts/` and `templates/` when present.
-
-Install specific skills by name, or target another project directory:
-
-```sh
-/tmp/gnome-skills/scripts/install.sh gnome-hig
-/tmp/gnome-skills/scripts/install.sh gnome-shell-extension
-/tmp/gnome-skills/scripts/install.sh --project /path/to/your-project gnome-hig
+mkdir -p .agents/skills
+cp -R /tmp/gnome-skills/skills/gnome-hig .agents/skills/
+# or: cp -R /tmp/gnome-skills/skills/gnome-shell-extension .agents/skills/
 ```
 
 ### Manual symlink
@@ -46,6 +49,23 @@ mkdir -p .agents/skills
 ln -s /path/to/gnome-skills/skills/gnome-hig .agents/skills/gnome-hig
 ln -s /path/to/gnome-skills/skills/gnome-shell-extension .agents/skills/gnome-shell-extension
 ```
+
+## Modular by Design
+
+Each skill is self-contained and works on its own:
+
+- `skills/gnome-hig/` — apps with GTK 4, Libadwaita, and the HIG.
+- `skills/gnome-shell-extension/` — GNOME Shell extensions with GJS.
+
+Every skill has its own `SKILL.md` and references. Each `SKILL.md` frontmatter
+tells agents when to load it, so modern
+agents pick the right skill from `.agents/skills/` automatically. Install both
+when a project spans both worlds, or install only the one you need.
+
+Use both together when building an extension's preferences UI (GTK 4 /
+Libadwaita) or when an app ships a companion Shell extension: the extension
+skill covers `extension.js`, `prefs.js`, GSettings, and EGO rules; the HIG skill
+covers the window, controls, dialogs, text, and accessibility of the GTK UI.
 
 ## Use
 
@@ -95,33 +115,22 @@ skills/
     │   ├── preferences-and-settings.md
     │   ├── review-and-best-practices.md
     │   ├── source-map.md
+    │   ├── templates.md
     │   ├── translations.md
     │   └── ui-patterns.md
-    ├── scripts/
-    │   └── create-extension.sh
-    └── templates/
-        ├── extension.js
-        ├── metadata.json
-        ├── prefs.js
-        ├── stylesheet.css
-        ├── po/
-        └── schemas/
+evals/
+└── README.md
 ```
 
-Root files:
+## Repository Layout
 
-- `scripts/install.sh` — project-local installer for all or selected skills.
-- `scripts/verify.py` — repository validation.
-- `evals/README.md` — test prompts and pass rubric.
+The repository is Markdown-only: each skill is a self-contained directory with
+`SKILL.md` and `references/`; `evals/README.md` holds test prompts; the GitHub
+workflow validates every skill and enforces the Markdown-only layout.
 
 ## Verify
 
-```sh
-python3 scripts/verify.py
-python3 scripts/verify.py --links   # also checks external URLs
-```
-
-And validate every skill with the Agent Skills reference validator:
+Validate every skill with the Agent Skills reference validator:
 
 ```sh
 python3 -m pip install --quiet skills-ref==0.1.1
