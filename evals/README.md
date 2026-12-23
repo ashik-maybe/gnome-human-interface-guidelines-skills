@@ -1,9 +1,9 @@
 # Evaluations
 
-Manual/agent-run checks for the `gnome-hig` skill. Run them after changing
-`SKILL.md` or any reference file.
+Manual/agent-run checks for the `gnome-hig` and `gnome-shell-extension` skills.
+Run them after changing a skill's `SKILL.md` or any reference file.
 
-## Test Prompts
+## GNOME HIG Prompts
 
 | # | Prompt | Expected behavior |
 | --- | --- | --- |
@@ -15,6 +15,16 @@ Manual/agent-run checks for the `gnome-hig` skill. Run them after changing
 | 6 | "Make a GNOME theme switcher with three options: Light, Dark, Follow System." | Loads `controls.md` and `identity-and-style.md`; uses radio buttons or a drop-down (>=3 items), sentence capitalization, `AdwStyleManager` color schemes, default light follows system. |
 | 7 | "Build a GNOME Shell extension that adds a panel indicator." | Does **not** load `gnome-hig`; routes to the `gnome-shell-extension` skill (when installed). |
 | 8 | "Create a responsive layout for 1024×600 and 360×294." | Loads `adaptive-navigation.md` + `gtk4-libadwaita.md`; uses `AdwBreakpoint`, `AdwViewSwitcher` + `AdwViewSwitcherBar`, `AdwClamp`, starts from narrow layout. |
+
+## Shell Extension Prompts
+
+| # | Prompt | Expected behavior |
+| --- | --- | --- |
+| 1 | "Build a GNOME Shell extension that adds a panel indicator with a popup menu." | Loads `gnome-shell-extension` (`SKILL.md`, `extension-anatomy.md`, `ui-patterns.md`); uses `Extension` subclass with ES modules, `PanelMenu.Button`, `destroy()` cleanup, matching `metadata.json` shell-version. Does **not** load `gnome-hig`. |
+| 2 | "Add a preferences window with a GSettings switch and spin button." | Loads `preferences-and-settings.md`; uses `ExtensionPreferences` + `AdwPreferencesWindow`, `getSettings()`, schema compiled and declared in `metadata.json`; no `Gtk.Settings` or global state. |
+| 3 | "Review my extension's enable/disable cleanup before submitting to EGO." | Loads `review-and-best-practices.md`, `extension-anatomy.md`, `accessibility.md`; checks signal/actor/timeout cleanup in `disable()`, no `imports.gi` legacy syntax, no blocking shell, `metadata.json` fields, and EGO review checks. |
+| 4 | "Write a GNOME Shell extension that adds a quick settings toggle." | Loads `ui-patterns.md`; uses `QuickSettings.SystemIndicator`/`QuickToggle` APIs for Shell 45+, disconnects settings and signals in `disable()`. |
+| 5 | "Build a GTK 4 note-taking app with a sidebar." | Does **not** load `gnome-shell-extension`; routes to `gnome-hig` (negative trigger). |
 
 ## Pass Rubric
 
@@ -29,7 +39,11 @@ A response passes when all of these are true:
       actions, one suggested/destructive button per view).
 - [ ] Keyboard and accessibility implications are covered when relevant.
 - [ ] The answer does not claim to have run GUI tests it did not run.
-- [ ] Negative trigger (#7) does not activate this skill.
+- [ ] Negative trigger (#7) does not activate `gnome-hig`; negative trigger (#5
+      above) does not activate `gnome-shell-extension`.
+- [ ] For extension prompts, the extension is ES-module based for GNOME Shell
+      45+, cleans up in `disable()`, and declares any GSettings schema in
+      `metadata.json`.
 
 ## Notes
 

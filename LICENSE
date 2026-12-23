@@ -29,6 +29,9 @@ Guidelines (https://developer.gnome.org/hig/). The HIG is developed by GNOME
 contributors; see the upstream project for authorship and licensing:
 https://gitlab.gnome.org/Teams/Websites/developer.gnome.org-hig
 
+The GNOME Shell extension skill content is informed by the gjs.guide extensions
+documentation (MIT licensed, https://gjs.guide/extensions/).
+
 GNOME, GTK, Libadwaita and Adwaita are trademarks or projects of the GNOME
 Foundation and its contributors. This project is not affiliated with or
 endorsed by the GNOME Foundation.
