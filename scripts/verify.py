@@ -154,17 +154,17 @@ def parse_frontmatter(text: str) -> tuple[dict[str, str], str]:
     return data, "\n".join(lines[end + 1 :])
 
 
-def check_frontmatter(skill_dir: Path, report: Report) -> str:
+def check_frontmatter(skill_dir: Path, report: Report) -> tuple[str, str]:
     skill_md = skill_dir / "SKILL.md"
     if not skill_md.exists():
         report.fail(f"{skill_dir.relative_to(ROOT)}: missing SKILL.md")
-        return ""
+        return "", ""
     text = skill_md.read_text(encoding="utf-8")
     try:
         fm, body = parse_frontmatter(text)
     except ValueError as exc:
         report.fail(f"{skill_md.relative_to(ROOT)}: {exc}")
-        return ""
+        return "", ""
 
     name = fm.get("name", "")
     desc = fm.get("description", "")
@@ -182,7 +182,7 @@ def check_frontmatter(skill_dir: Path, report: Report) -> str:
     if lines > 500:
         report.fail(f"{skill_md.relative_to(ROOT)}: {lines} lines (max 500)")
     report.ok(f"{skill_md.relative_to(ROOT)}: frontmatter ({name}, {lines} lines)")
-    return body
+    return body, name
 
 
 def check_markdown(skill_dir: Path, report: Report) -> None:
@@ -269,6 +269,18 @@ def check_gnome_hig(skill_dir: Path, report: Report) -> None:
 
 def check_skill_assets(skill_dir: Path, report: Report) -> None:
     """Validate extension templates/schemas when this skill ships them."""
+    scripts = skill_dir / "scripts"
+    if scripts.is_dir():
+        for script in sorted(scripts.glob("*.sh")):
+            proc = subprocess.run(
+                ["sh", "-n", str(script)], capture_output=True, text=True
+            )
+            if proc.returncode != 0:
+                report.fail(
+                    f"{script.relative_to(ROOT)}: shell syntax error: {proc.stderr.strip()}"
+                )
+            else:
+                report.ok(f"{script.relative_to(ROOT)}: shell syntax ok")
     templates = skill_dir / "templates"
     if not templates.is_dir():
         return
@@ -395,10 +407,11 @@ def main() -> int:
     if not skill_dirs:
         report.fail("no SKILL.md found")
     for skill_dir in skill_dirs:
-        body = check_frontmatter(skill_dir, report)
+        body, name = check_frontmatter(skill_dir, report)
         check_markdown(skill_dir, report)
         check_reference_map(skill_dir, body, report)
-        check_gnome_hig(skill_dir, report)
+        if name == "gnome-hig":
+            check_gnome_hig(skill_dir, report)
         check_skill_assets(skill_dir, report)
     check_repo_hygiene(report)
     if args.links:
